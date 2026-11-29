@@ -40,6 +40,8 @@ programming project and as a way to study how proof assistants are structured.
 - Precedence-aware formula rendering and compact proof-term rendering.
 - Structured proof scripts with `intro`, `exact`, `apply`, `assumption`, and
   conjunction introduction and projection tactics.
+- A Lean `Prop` interpretation for MiniLean formulas, including proved
+  semantic expansions for negation and biconditional.
 
 ## Quick start
 
@@ -115,6 +117,7 @@ MiniLean/
   Examples.lean   Sample proofs and evaluated checks
   Source.lean     Theorem declaration parsing and checking
   Tactic.lean    Structured tactic scripts and proof-term generation
+  Soundness.lean Lean proposition interpretation and semantic lemmas
 Main.lean         Command-line entry point
 lakefile.toml     Lake package and targets
 lean-toolchain    Pinned Lean version
@@ -265,17 +268,24 @@ terms, and `solve` checks each generated term against the requested goal.
 **Purpose:** establish a formal relationship between MiniLean proofs and Lean
 propositions.
 
-**Work to accomplish:**
+**Implemented so far:**
 
-- Define a translation from MiniLean formulas to Lean `Prop`.
+- Define `Formula.denote`, translating MiniLean atoms, falsehood, implication,
+  conjunction, and disjunction into Lean `Prop`.
+- Prove that the `neg` and `iff` abbreviations have their expected Lean
+  interpretations.
+
+**Remaining work:**
+
 - Define or relate proof-term typing to inhabitation of the translated
   proposition under translated assumptions.
 - Prove that every proof accepted by MiniLean corresponds to a valid Lean
   derivation (soundness).
 - Keep the executable checker and its specification aligned.
 
-**Completion criteria:** the soundness theorem is proved in Lean, and the
-trusted computing base and exact theorem statement are documented.
+**Status:** in progress. The formula interpretation and abbreviation lemmas
+are in `MiniLean/Soundness.lean`; the checker soundness theorem and trusted
+computing base account remain to be formalized.
 
 ### Stage 7 — Quantifiers and variables
 
