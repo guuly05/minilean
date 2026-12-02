@@ -271,7 +271,8 @@ propositions.
 **Implemented so far:**
 
 - Define `Formula.denote`, translating MiniLean atoms, falsehood, implication,
-  conjunction, and disjunction into Lean `Prop`.
+  conjunction, and disjunction into Lean `Prop` under an explicit valuation
+  from atom IDs to propositions.
 - Prove that the `neg` and `iff` abbreviations have their expected Lean
   interpretations.
 
