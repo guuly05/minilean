@@ -275,18 +275,21 @@ propositions.
   from atom IDs to propositions.
 - Prove that the `neg` and `iff` abbreviations have their expected Lean
   interpretations.
+- Define a declarative `HasType` judgment for MiniLean's natural-deduction
+  proof rules and prove `HasType.sound`: every derivation gives a Lean proof
+  under any valuation satisfying its local context.
 
 **Remaining work:**
 
-- Define or relate proof-term typing to inhabitation of the translated
-  proposition under translated assumptions.
-- Prove that every proof accepted by MiniLean corresponds to a valid Lean
-  derivation (soundness).
+- Prove that every successful result from the executable `inferDetailed`
+  checker corresponds to a derivation in `HasType` (and connect
+  `check` acceptance to the closed-context theorem).
 - Keep the executable checker and its specification aligned.
 
 **Status:** in progress. The formula interpretation and abbreviation lemmas
-are in `MiniLean/Soundness.lean`; the checker soundness theorem and trusted
-computing base account remain to be formalized.
+and declarative typing soundness theorem are in `MiniLean/Soundness.lean`.
+The link from executable checker results to the declarative judgment and the
+trusted computing base account remain to be formalized.
 
 ### Stage 7 — Quantifiers and variables
 
