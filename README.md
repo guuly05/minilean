@@ -117,7 +117,8 @@ MiniLean/
   Examples.lean   Sample proofs and evaluated checks
   Source.lean     Theorem declaration parsing and checking
   Tactic.lean    Structured tactic scripts and proof-term generation
-  Soundness.lean Lean proposition interpretation and semantic lemmas
+  ProofTheory.lean Formula interpretation and declarative typing rules
+  Soundness.lean Checker soundness theorems
 Main.lean         Command-line entry point
 lakefile.toml     Lake package and targets
 lean-toolchain    Pinned Lean version
@@ -278,18 +279,29 @@ propositions.
 - Define a declarative `HasType` judgment for MiniLean's natural-deduction
   proof rules and prove `HasType.sound`: every derivation gives a Lean proof
   under any valuation satisfying its local context.
+- Construct a `HasType` derivation in every successful `inferDetailed` branch
+  and prove `check_sound` for accepted closed proof terms.
 
 **Remaining work:**
 
-- Prove that every successful result from the executable `inferDetailed`
-  checker corresponds to a derivation in `HasType` (and connect
-  `check` acceptance to the closed-context theorem).
-- Keep the executable checker and its specification aligned.
+- Prove correctness of parsing from source text to the formula and proof
+  syntax covered by this semantic theorem.
 
-**Status:** in progress. The formula interpretation and abbreviation lemmas
-and declarative typing soundness theorem are in `MiniLean/Soundness.lean`.
-The link from executable checker results to the declarative judgment and the
-trusted computing base account remain to be formalized.
+**Status:** implemented for proof terms. `MiniLean/ProofTheory.lean` defines
+the interpretation, declarative typing relation, and `HasType.sound` theorem.
+`MiniLean/Checker.lean` builds a typing derivation with each successful
+inference and proves `inferDetailed_hasType`. `MiniLean/Soundness.lean` proves
+the closed checker result:
+
+```lean
+check goal proof = true → goal.denote valuation
+```
+
+**Trusted computing base:** Lean's kernel checks the semantic and soundness
+theorems. `check_sound` applies to the `Formula` and `Proof` values passed to
+`check`; it does not prove that source text is parsed into the intended
+values. Parser correctness and trust in the compiled executable/runtime are
+outside this theorem.
 
 ### Stage 7 — Quantifiers and variables
 
