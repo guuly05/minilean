@@ -119,6 +119,7 @@ MiniLean/
   Tactic.lean    Structured tactic scripts and proof-term generation
   ProofTheory.lean Formula interpretation and declarative typing rules
   Soundness.lean Checker soundness theorems
+  FirstOrder.lean First-order syntax and capture avoiding instantiation
 Main.lean         Command-line entry point
 lakefile.toml     Lake package and targets
 lean-toolchain    Pinned Lean version
@@ -307,16 +308,26 @@ outside this theorem.
 
 **Purpose:** move from propositional logic to first-order logic.
 
-**Work to accomplish:**
+**Implemented so far:**
 
-- Add terms, variables, predicates, and universal and existential quantifiers.
-- Specify variable binding and substitution carefully.
-- Prevent variable capture during substitution.
+- Add first-order terms, unary predicates, and universal and existential
+  quantifiers in a separate syntax module.
+- Represent bound variables with de Bruijn indices, where index zero names
+  the nearest enclosing quantifier.
+- Implement instantiation that removes the target variable, lowers outer
+  indices, and lifts replacement terms while traversing quantifiers to prevent
+  capture.
+- Add compile-time examples for capture avoidance under one and multiple
+  binders and inside function terms.
+
+**Remaining work:**
+
 - Extend parsing, printing, proof rules, and soundness results.
 - Add examples such as quantified implication and witness construction.
 
-**Completion criteria:** quantified examples parse, check, and have a proved
-soundness connection.
+**Status:** in progress. The syntax, pretty printer, and substitution
+foundation are in `MiniLean/FirstOrder.lean`; first-order formulas are not yet
+accepted by the propositional checker.
 
 ### Stage 8 — Arithmetic and reusable libraries
 
