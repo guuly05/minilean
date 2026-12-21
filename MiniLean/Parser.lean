@@ -30,7 +30,7 @@ private def advance (pos : Position) (c : Char) : Position :=
 private def isWord (c : Char) : Bool := c.isAlphanum || c == '_'
 
 private def isSymbolChar (c : Char) : Bool :=
-  "()[],;=→∧∨⊥".contains c || c == '-' || c == '>'
+  "()[],;=→∧∨⊥∀∃.".contains c || c == '-' || c == '>'
 
 private partial def lexLoop : List Char → Position → Except ParseError (List Token)
   | [], _ => .ok []

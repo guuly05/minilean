@@ -120,6 +120,7 @@ MiniLean/
   ProofTheory.lean Formula interpretation and declarative typing rules
   Soundness.lean Checker soundness theorems
   FirstOrder.lean First-order syntax and capture avoiding instantiation
+  FirstOrderParser.lean Parser for first-order terms and formulas
 Main.lean         Command-line entry point
 lakefile.toml     Lake package and targets
 lean-toolchain    Pinned Lean version
@@ -319,15 +320,21 @@ outside this theorem.
   capture.
 - Add compile-time examples for capture avoidance under one and multiple
   binders and inside function terms.
+- Parse and pretty print terms, unary predicates, propositional connectives,
+  and quantifiers, including position-aware first-order parse errors.
+- Check parser behavior with compile-time parse examples and a
+  formula-printing round trip.
 
 **Remaining work:**
 
-- Extend parsing, printing, proof rules, and soundness results.
+- Add first-order proof rules and connect them to the checker and soundness
+  results.
 - Add examples such as quantified implication and witness construction.
 
 **Status:** in progress. The syntax, pretty printer, and substitution
-foundation are in `MiniLean/FirstOrder.lean`; first-order formulas are not yet
-accepted by the propositional checker.
+foundation are in `MiniLean/FirstOrder.lean`, and
+`MiniLean/FirstOrderParser.lean` parses the unary first-order fragment.
+First-order formulas are not yet accepted by the propositional checker.
 
 ### Stage 8 — Arithmetic and reusable libraries
 
