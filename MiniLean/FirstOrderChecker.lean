@@ -27,7 +27,7 @@ inductive FOProof where
   | forallElim : FOProof → Term → FOProof
   | existsIntro : Term → FOFormula → FOProof → FOProof
   | existsElim : FOProof → FOProof → FOProof
-  deriving Repr
+  deriving Repr, DecidableEq
 
 /-- Structured errors reported by the first-order proof checker. -/
 inductive FOCheckError where
