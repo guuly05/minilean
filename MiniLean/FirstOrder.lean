@@ -66,7 +66,21 @@ def FOFormula.instantiateAt (index : Nat) (replacement : Term) : FOFormula → F
   | .exists body =>
       .exists (body.instantiateAt (index + 1) (replacement.shift 1))
 
-private def Term.pretty : Term → String
+/-- Whether a term contains the variable at the given de Bruijn index. -/
+def Term.hasVariableAt (index : Nat) : Term → Bool
+  | .var current => decide (current == index)
+  | .constant _ => false
+  | .apply _ arg => arg.hasVariableAt index
+
+/-- Whether a formula contains a free variable at the given index. -/
+def FOFormula.hasFreeVariableAt (index : Nat) : FOFormula → Bool
+  | .predicate _ term => term.hasVariableAt index
+  | .falsum => false
+  | .imp left right | .and left right | .or left right =>
+      left.hasFreeVariableAt index || right.hasFreeVariableAt index
+  | .forall body | .exists body => body.hasFreeVariableAt (index + 1)
+
+def Term.pretty : Term → String
   | .var index => s!"x{index}"
   | .constant id => s!"c{id}"
   | .apply function arg => s!"f{function}({arg.pretty})"

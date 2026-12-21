@@ -121,6 +121,7 @@ MiniLean/
   Soundness.lean Checker soundness theorems
   FirstOrder.lean First-order syntax and capture avoiding instantiation
   FirstOrderParser.lean Parser for first-order terms and formulas
+  FirstOrderChecker.lean First-order proof rules and checker
 Main.lean         Command-line entry point
 lakefile.toml     Lake package and targets
 lean-toolchain    Pinned Lean version
@@ -324,17 +325,27 @@ outside this theorem.
   and quantifiers, including position-aware first-order parse errors.
 - Check parser behavior with compile-time parse examples and a
   formula-printing round trip.
+- Add a separate first-order proof checker with the propositional rules,
+  universal introduction/elimination, and existential introduction/elimination.
+- Enforce eigenvariable freshness for universal introduction and existential
+  elimination, including the condition that an existential case result cannot
+  retain its temporary witness.
+- Render first-order proof terms and include compile-time examples for
+  quantified identity, specialization, witness introduction, case analysis,
+  and rejected eigenvariable capture.
 
 **Remaining work:**
 
-- Add first-order proof rules and connect them to the checker and soundness
-  results.
-- Add examples such as quantified implication and witness construction.
+- Prove a semantic soundness theorem for the first-order checker, including
+  the substitution lemma used by quantifier elimination.
+- Add source-file declaration integration for first-order formulas and proofs.
 
 **Status:** in progress. The syntax, pretty printer, and substitution
 foundation are in `MiniLean/FirstOrder.lean`, and
 `MiniLean/FirstOrderParser.lean` parses the unary first-order fragment.
-First-order formulas are not yet accepted by the propositional checker.
+`MiniLean/FirstOrderChecker.lean` provides a separate checker with quantifier
+rules. The propositional checker remains unchanged; first-order soundness and
+source-file integration remain future work.
 
 ### Stage 8 — Arithmetic and reusable libraries
 
