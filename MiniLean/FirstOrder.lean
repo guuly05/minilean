@@ -83,8 +83,12 @@ private def FOFormula.renderPrec : FOFormula → Nat → String
   | .and left right, prec =>
       let text := s!"{left.renderPrec 3} ∧ {right.renderPrec 4}"
       if prec > 3 then s!"({text})" else text
-  | .forall body, _ => s!"∀ {body.renderPrec 0}"
-  | .exists body, _ => s!"∃ {body.renderPrec 0}"
+  | .forall body, prec =>
+      let text := s!"∀ {body.renderPrec 0}"
+      if prec > 0 then s!"({text})" else text
+  | .exists body, prec =>
+      let text := s!"∃ {body.renderPrec 0}"
+      if prec > 0 then s!"({text})" else text
 
 /-- Render first-order formulas using indexed variables and predicate names. -/
 def FOFormula.pretty (formula : FOFormula) : String := formula.renderPrec 0
