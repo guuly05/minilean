@@ -333,19 +333,28 @@ outside this theorem.
 - Render first-order proof terms and include compile-time examples for
   quantified identity, specialization, witness introduction, case analysis,
   and rejected eigenvariable capture.
+- Parse first-order proof terms, with a round-trip example for quantified
+  identity.
+- Accept first-order declarations using the `fo theorem` prefix. For example:
+
+  ```text
+  fo theorem quantified_identity : ∀ (R0(x0) → R0(x0)) := allIntro(intro R0(x0) => hyp(R0(x0)))
+  ```
+
+  `examples/quantified_identity.ml` demonstrates the format and can be checked
+  with `lake exe minilean examples/quantified_identity.ml`.
 
 **Remaining work:**
 
 - Prove a semantic soundness theorem for the first-order checker, including
   the substitution lemma used by quantifier elimination.
-- Add source-file declaration integration for first-order formulas and proofs.
 
-**Status:** in progress. The syntax, pretty printer, and substitution
-foundation are in `MiniLean/FirstOrder.lean`, and
-`MiniLean/FirstOrderParser.lean` parses the unary first-order fragment.
-`MiniLean/FirstOrderChecker.lean` provides a separate checker with quantifier
-rules. The propositional checker remains unchanged; first-order soundness and
-source-file integration remain future work.
+**Status:** in progress. The syntax and substitution foundation are in
+`MiniLean/FirstOrder.lean`; the parser, checker, and `fo theorem` source
+integration are in `MiniLean/FirstOrderParser.lean`,
+`MiniLean/FirstOrderChecker.lean`, and `MiniLean/Source.lean`. The propositional
+checker remains unchanged. The first-order semantic soundness theorem remains
+to be proved.
 
 ### Stage 8 — Arithmetic and reusable libraries
 

@@ -1,5 +1,6 @@
 import MiniLean.FirstOrder
 import MiniLean.Parser
+import MiniLean.FirstOrderChecker
 
 /-!
 # MiniLean.FirstOrderParser
@@ -150,6 +151,115 @@ def parseFOFormula (source : String) : Except ParseError FOFormula := do
   | token :: _ => .error ⟨"Unexpected trailing input", token.position⟩
   | [] => pure formula
 
+private def takeFOName : FOParser String := do
+  let tokens ← get
+  match tokens with
+  | token :: rest =>
+      if token.text == "<eof>" then
+        throw ⟨"Expected a first-order proof form", token.position⟩
+      else if (token.text.toList.head?.getD ' ').isAlpha then
+        set rest
+        pure token.text
+      else throw ⟨s!"Expected a proof form, found '{token.text}'", token.position⟩
+  | [] => foFail "Expected a first-order proof form"
+
+private partial def parseFOProofTokens : FOParser FOProof := do
+  let name ← takeFOName
+  match name with
+  | "hyp" =>
+      foTake "("
+      let formula ← parseFOFormulaTokens
+      foTake ")"
+      pure (.hypothesis formula)
+  | "intro" => do
+      let assumption ← parseFOFormulaTokens
+      foTake "="
+      foTake ">"
+      let body ← parseFOProofTokens
+      pure (.impIntro assumption body)
+  | "apply" | "pair" => do
+      foTake "("
+      let left ← parseFOProofTokens
+      foTake ","
+      let right ← parseFOProofTokens
+      foTake ")"
+      if name == "apply" then pure (.impElim left right) else pure (.andIntro left right)
+  | "left" | "right" => do
+      foTake "("
+      let proof ← parseFOProofTokens
+      foTake ")"
+      if name == "left" then pure (.andLeft proof) else pure (.andRight proof)
+  | "inl" | "inr" => do
+      foTake "["
+      let other ← parseFOFormulaTokens
+      foTake "]"
+      foTake "("
+      let proof ← parseFOProofTokens
+      foTake ")"
+      if name == "inl" then pure (.orLeft other proof) else pure (.orRight other proof)
+  | "absurd" => do
+      foTake "["
+      let target ← parseFOFormulaTokens
+      foTake "]"
+      foTake "("
+      let proof ← parseFOProofTokens
+      foTake ")"
+      pure (.falseElim target proof)
+  | "cases" => do
+      foTake "("
+      let disjunction ← parseFOProofTokens
+      foTake ";"
+      let leftAssumption ← parseFOFormulaTokens
+      foTake "="; foTake ">"
+      let leftCase ← parseFOProofTokens
+      foTake ";"
+      let rightAssumption ← parseFOFormulaTokens
+      foTake "="; foTake ">"
+      let rightCase ← parseFOProofTokens
+      foTake ")"
+      pure (.orElim disjunction leftAssumption leftCase rightAssumption rightCase)
+  | "allIntro" => do
+      foTake "("
+      let body ← parseFOProofTokens
+      foTake ")"
+      pure (.forallIntro body)
+  | "allElim" => do
+      foTake "("
+      let proof ← parseFOProofTokens
+      foTake ","
+      let witness ← parseFOTermTokens
+      foTake ")"
+      pure (.forallElim proof witness)
+  | "existsIntro" => do
+      foTake "["
+      let witness ← parseFOTermTokens
+      foTake ";"
+      let body ← parseFOFormulaTokens
+      foTake "]"
+      foTake "("
+      let proof ← parseFOProofTokens
+      foTake ")"
+      pure (.existsIntro witness body proof)
+  | "existsCases" => do
+      foTake "("
+      let proof ← parseFOProofTokens
+      foTake ";"
+      let branch ← parseFOProofTokens
+      foTake ")"
+      pure (.existsElim proof branch)
+  | _ => foFail s!"Unknown first-order proof form '{name}'"
+
+/-- Parse a first-order proof term and reject trailing input. -/
+def parseFOProof (source : String) : Except ParseError FOProof := do
+  let tokens ← lex source
+  let (proof, rest) ← parseFOProofTokens.run (foEndTokens source tokens)
+  match rest with
+  | [token] =>
+      if token.text == "<eof>" then pure proof
+      else .error ⟨"Unexpected trailing input", token.position⟩
+  | token :: _ => .error ⟨"Unexpected trailing input", token.position⟩
+  | [] => pure proof
+
 def firstOrderParserExample : Bool :=
   match parseFOFormula "∀ R0(x0) → ∃ R1(f2(x0))" with
   | .ok formula => decide (formula = .forall (.imp (.predicate 0 (.var 0))
@@ -183,5 +293,14 @@ def firstOrderPositionErrorExample : Bool :=
 #guard firstOrderTermParserExample
 #guard firstOrderRoundTripExample
 #guard firstOrderPositionErrorExample
+
+def firstOrderProofParserRoundTrip : Bool :=
+  let proof := FOProof.forallIntro <| .impIntro (.predicate 0 (.var 0))
+    (.hypothesis (.predicate 0 (.var 0)))
+  match parseFOProof proof.pretty with
+  | .ok parsed => decide (parsed = proof)
+  | .error _ => false
+
+#guard firstOrderProofParserRoundTrip
 
 end MiniLean
