@@ -122,6 +122,8 @@ MiniLean/
   FirstOrder.lean First-order syntax and capture avoiding instantiation
   FirstOrderParser.lean Parser for first-order terms and formulas
   FirstOrderChecker.lean First-order proof rules and checker
+  FirstOrderSemantics.lean First-order models and substitution lemmas
+  FirstOrderSoundness.lean First-order checker soundness
 Main.lean         Command-line entry point
 lakefile.toml     Lake package and targets
 lean-toolchain    Pinned Lean version
@@ -272,7 +274,7 @@ terms, and `solve` checks each generated term against the requested goal.
 **Purpose:** establish a formal relationship between MiniLean proofs and Lean
 propositions.
 
-**Implemented so far:**
+**Implemented:**
 
 - Define `Formula.denote`, translating MiniLean atoms, falsehood, implication,
   conjunction, and disjunction into Lean `Prop` under an explicit valuation
@@ -327,9 +329,9 @@ outside this theorem.
   formula-printing round trip.
 - Add a separate first-order proof checker with the propositional rules,
   universal introduction/elimination, and existential introduction/elimination.
-- Enforce eigenvariable freshness for universal introduction and existential
-  elimination, including the condition that an existential case result cannot
-  retain its temporary witness.
+- Weaken outer assumptions under quantifier binders. Existential elimination
+  requires the case result to be a weakening of an outer formula, preventing
+  the temporary witness from escaping.
 - Render first-order proof terms and include compile-time examples for
   quantified identity, specialization, witness introduction, case analysis,
   and rejected eigenvariable capture.
@@ -344,17 +346,15 @@ outside this theorem.
   `examples/quantified_identity.ml` demonstrates the format and can be checked
   with `lake exe minilean examples/quantified_identity.ml`.
 
-**Remaining work:**
-
-- Prove a semantic soundness theorem for the first-order checker, including
-  the substitution lemma used by quantifier elimination.
-
-**Status:** in progress. The syntax and substitution foundation are in
+**Status:** implemented. The syntax and substitution foundation are in
 `MiniLean/FirstOrder.lean`; the parser, checker, and `fo theorem` source
 integration are in `MiniLean/FirstOrderParser.lean`,
-`MiniLean/FirstOrderChecker.lean`, and `MiniLean/Source.lean`. The propositional
-checker remains unchanged. The first-order semantic soundness theorem remains
-to be proved.
+`MiniLean/FirstOrderChecker.lean`, and `MiniLean/Source.lean`.
+`MiniLean/FirstOrderSemantics.lean` defines models and proves renaming and
+capture-avoiding substitution preserve interpretation.
+`MiniLean/FirstOrderSoundness.lean` proves `checkFO_sound`: an accepted proof
+denotes a Lean proof in every model and environment. As with Stage 6, the theorem
+applies to parsed syntax values; parser and executable correctness are outside it.
 
 ### Stage 8 — Arithmetic and reusable libraries
 

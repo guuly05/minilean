@@ -11,6 +11,9 @@ namespace MiniLean
 
 abbrev FOContext := List FOFormula
 
+/-- Move assumptions under a new binder. -/
+def FOContext.weaken (ctx : FOContext) : FOContext := ctx.map (·.rename Nat.succ)
+
 /-- First-order proof terms, including universal and existential rules. -/
 inductive FOProof where
   | hypothesis : FOFormula → FOProof
@@ -47,10 +50,10 @@ inductive FOCheckError where
   | eigenvariableInGoal (formula : FOFormula)
   deriving Repr, DecidableEq
 
-private def FOContext.contains (ctx : FOContext) (formula : FOFormula) : Bool :=
+def FOContext.contains (ctx : FOContext) (formula : FOFormula) : Bool :=
   ctx.any fun item => decide (item = formula)
 
-private def FOContext.eigenvariableFresh (ctx : FOContext) : Bool :=
+def FOContext.eigenvariableFresh (ctx : FOContext) : Bool :=
   ctx.all fun formula => !formula.hasFreeVariableAt 0
 
 /-- Infer the conclusion of a first-order proof or return its rule error. -/
@@ -104,11 +107,7 @@ def inferFO (ctx : FOContext) : FOProof → Except FOCheckError FOFormula
       | .falsum => pure target
       | actual => .error (.expectedFalse actual)
   | .forallIntro body => do
-      if !FOContext.eigenvariableFresh ctx then
-        match ctx.find? fun formula => formula.hasFreeVariableAt 0 with
-        | some formula => throw (.eigenvariableInContext formula)
-        | none => pure ()
-      let bodyGoal ← inferFO ctx body
+      let bodyGoal ← inferFO (FOContext.weaken ctx) body
       pure (.forall bodyGoal)
   | .forallElim proof witness => do
       let quantified ← inferFO ctx proof
@@ -124,15 +123,13 @@ def inferFO (ctx : FOContext) : FOProof → Except FOCheckError FOFormula
       let quantified ← inferFO ctx proof
       match quantified with
       | .exists body =>
-          if !FOContext.eigenvariableFresh ctx then
-            match ctx.find? fun formula => formula.hasFreeVariableAt 0 with
-            | some formula => throw (.eigenvariableInContext formula)
-            | none => pure ()
-          let witnessCase := body.instantiateAt 0 (.var 0)
-          let conclusion ← inferFO (witnessCase :: ctx) branch
+          let conclusion ← inferFO (body :: FOContext.weaken ctx) branch
           if conclusion.hasFreeVariableAt 0 then
             .error (.eigenvariableInGoal conclusion)
-          else pure conclusion
+          else
+            let outer := conclusion.instantiateAt 0 (.constant 0)
+            if conclusion == outer.rename Nat.succ then pure outer
+            else .error (.eigenvariableInGoal conclusion)
       | actual => .error (.expectedExistential actual)
 
 /-- Check a closed first-order proof against a goal. -/
@@ -197,11 +194,20 @@ def existentialEliminationExample : Bool := Id.run do
 def rejectsCapturedEigenvariable : Bool :=
   match inferFO [.predicate 0 (.var 0)]
       (.forallIntro (.hypothesis (.predicate 0 (.var 0)))) with
-  | .error (.eigenvariableInContext _) => true
+  | .error _ => true
   | _ => false
 
 #guard existentialEliminationExample
 #guard rejectsCapturedEigenvariable
+
+-- Under a binder, an outer assumption at x0 moves to x1.
+def weakenedAssumptionExample : Bool :=
+  match inferFO [.predicate 0 (.var 0)]
+      (.forallIntro (.hypothesis (.predicate 0 (.var 1)))) with
+  | .ok formula => decide (formula = .forall (.predicate 0 (.var 1)))
+  | .error _ => false
+
+#guard weakenedAssumptionExample
 #guard FOProof.pretty (.forallElim firstOrderIdentity (.constant 3)) ==
   "allElim(allIntro(intro R0(x0) => hyp(R0(x0))), c3)"
 
