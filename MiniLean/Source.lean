@@ -1,6 +1,7 @@
 import MiniLean.Parser
 import MiniLean.Checker
 import MiniLean.FirstOrderParser
+import MiniLean.FirstOrderSoundness
 
 /-!
 # MiniLean.Source
