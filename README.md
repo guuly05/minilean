@@ -124,6 +124,9 @@ MiniLean/
   FirstOrderChecker.lean First-order proof rules and checker
   FirstOrderSemantics.lean First-order models and substitution lemmas
   FirstOrderSoundness.lean First-order checker soundness
+  Library.lean    Public import for reusable developments
+  Library/        Natural numbers, lists, relations, finite sets, and tutorial
+MiniLean.lean       Public import for the checker and library
 Main.lean         Command-line entry point
 lakefile.toml     Lake package and targets
 lean-toolchain    Pinned Lean version
@@ -360,16 +363,27 @@ applies to parsed syntax values; parser and executable correctness are outside i
 
 **Purpose:** provide useful developments users can build on.
 
-**Work to accomplish:**
+**Implemented:**
 
-- Define MiniLean's natural numbers and basic arithmetic propositions.
-- Prove foundational results about equality, addition, and order.
-- Add reusable libraries for lists, relations, and finite sets.
-- Organize modules with documented import boundaries and naming conventions.
-- Provide longer tutorial developments that demonstrate the system end to end.
+- Define unary `Natural`, arithmetic expressions and propositions, and prove
+  equality, addition, and order laws. An arithmetic proof checker validates
+  explicit proof terms and has a semantic soundness theorem.
+- Provide list length and append laws, relation paths, and finite sets with
+  membership based equality and subset laws.
+- Add a tutorial combining these modules, plus a source proof of pointwise
+  inclusion transitivity checked by the MiniLean CLI.
+- Include the library and tutorial in `lake build` through the `MiniLean` root.
 
-**Completion criteria:** the library contains useful, independently checked
-theorems and a tutorial proof using multiple modules.
+**Status:** implemented. Import `MiniLean.Library` for the full library or
+`MiniLean.Library.Natural`, `.Arithmetic`, `.Lists`, `.Relations`, or `.FiniteSets` for a
+smaller dependency boundary. Names live in `MiniLean.Library`; operations and
+laws specific to a type live in its namespace. `FiniteSet` stores a list and
+compares sets by membership through `FiniteSet.Equivalent`; `entryCount`
+counts stored entries, including duplicates.
+
+See the [Stage 8 tutorial](docs/stage8-tutorial.md) for the multi-module proof
+and the corresponding CLI exercise. Arithmetic proof terms are checked through
+`checkArithmetic` in Lean; the CLI currently checks logical proof terms.
 
 ### Stage 9 — Usability, editor support, and release
 
