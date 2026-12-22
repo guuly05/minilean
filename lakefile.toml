@@ -1,6 +1,6 @@
 name = "miniLean"
 version = "0.1.0"
-defaultTargets = ["minilean"]
+defaultTargets = ["minilean", "MiniLean"]
 
 [[lean_lib]]
 name = "MiniLean"
