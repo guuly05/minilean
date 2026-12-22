@@ -66,6 +66,26 @@ def FOFormula.instantiateAt (index : Nat) (replacement : Term) : FOFormula → F
   | .exists body =>
       .exists (body.instantiateAt (index + 1) (replacement.shift 1))
 
+/-- Lift a variable renaming through one binder. -/
+def liftRename (rename : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => rename n + 1
+
+def Term.rename (rename : Nat → Nat) : Term → Term
+  | .var n => .var (rename n)
+  | .constant n => .constant n
+  | .apply f arg => .apply f (arg.rename rename)
+
+/-- Rename free variables, preserving variables bound by quantifiers. -/
+def FOFormula.rename (rename : Nat → Nat) : FOFormula → FOFormula
+  | .predicate p arg => .predicate p (arg.rename rename)
+  | .falsum => .falsum
+  | .imp a b => .imp (a.rename rename) (b.rename rename)
+  | .and a b => .and (a.rename rename) (b.rename rename)
+  | .or a b => .or (a.rename rename) (b.rename rename)
+  | .forall body => .forall (body.rename (liftRename rename))
+  | .exists body => .exists (body.rename (liftRename rename))
+
 /-- Whether a term contains the variable at the given de Bruijn index. -/
 def Term.hasVariableAt (index : Nat) : Term → Bool
   | .var current => decide (current == index)
