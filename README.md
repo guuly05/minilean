@@ -413,6 +413,24 @@ on save. The project includes architecture and grammar guides, contribution
 instructions, GitHub build and example checks, and a versioned release workflow.
 See [the changelog](CHANGELOG.md) for release details.
 
+## Future goals
+
+The original roadmap through Stage 9 is complete. The next work can build on
+the existing checker and editor support.
+
+1. **Verify parsing.** State and prove that source parsing produces the
+   intended syntax, including error locations and pretty-print round trips.
+2. **Show interactive goals.** Extend the editor to display intermediate
+   assumptions and goals while a proof is being constructed.
+3. **Expose arithmetic in source files.** Add syntax and CLI checking for the
+   sound arithmetic proof terms already available through the Lean library.
+4. **Expand the library and automation.** Add more reusable mathematics and
+   proof search with results checked by the core checker.
+5. **Choose a license.** Select and add a license before inviting public reuse.
+
+See [contributing](CONTRIBUTING.md) for the pull request checks and branch
+protection policy.
+
 ## Design principles
 
 1. **One checker:** parsed proofs, tactic-generated proofs, and hand-built
