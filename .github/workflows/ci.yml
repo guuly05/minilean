@@ -4,15 +4,20 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: minilean-pr-check
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: leanprover/lean-action@v1
       - name: Check examples and diagnostics
         run: bash scripts/check-examples.sh
