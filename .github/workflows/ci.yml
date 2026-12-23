@@ -1,0 +1,22 @@
+name: Build and examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - name: Check examples and diagnostics
+        run: bash scripts/check-examples.sh
+      - name: Check editor files
+        run: |
+          node --check editor/vscode/extension.js
+          node -e "for (const f of process.argv.slice(1)) JSON.parse(require('fs').readFileSync(f, 'utf8'))" editor/vscode/package.json editor/vscode/language-configuration.json editor/vscode/syntaxes/minilean.tmLanguage.json
