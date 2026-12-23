@@ -1,7 +1,6 @@
 {
   "required_status_checks": {
     "strict": true,
-    "contexts": [],
     "checks": [{ "context": "minilean-pr-check", "app_id": 15368 }]
   },
   "enforce_admins": true,
