@@ -10,9 +10,8 @@ implementation, while MiniLean's own checker validates proof terms in the
 MiniLean language. This separation makes the project useful both as a Lean
 programming project and as a way to study how proof assistants are structured.
 
-> **Project status:** early prototype. The core syntax, parser, and command
-> line source checker are present. Interactive proof scripts, tactics, and a
-> larger theorem library are planned work.
+> **Project status:** MiniLean 0.1.0 includes propositional and first-order
+> checking, soundness proofs, reusable libraries, and VS Code support.
 
 ## Goals
 
@@ -53,8 +52,15 @@ From the repository root, build and run the executable:
 
 ```sh
 lake build
-lake exe minilean
+lake exe minilean examples/identity.ml
+lake exe minilean examples/quantified_identity.ml
 ```
+
+Use `lake exe minilean --help` for CLI options. The [source grammar](docs/grammar.md)
+describes declarations and proof terms. The [editor guide](editor/vscode/README.md)
+explains how to run the VS Code extension and see goals and diagnostics.
+See [architecture and trust](docs/architecture.md) for the scope of the
+soundness results and [contributing](CONTRIBUTING.md) for the development workflow.
 
 The examples in `MiniLean/Examples.lean` also contain `#eval` commands that
 evaluate representative proof checks during compilation.
@@ -400,6 +406,12 @@ and the corresponding CLI exercise. Arithmetic proof terms are checked through
 
 **Completion criteria:** a new user can install MiniLean, follow the tutorial,
 check a proof file, and understand where to report issues or contribute.
+
+**Status:** implemented. The CLI reports source locations and checker errors.
+The VS Code extension provides highlighting, declared-goal hover, and diagnostics
+on save. The project includes architecture and grammar guides, contribution
+instructions, GitHub build and example checks, and a versioned release workflow.
+See [the changelog](CHANGELOG.md) for release details.
 
 ## Design principles
 
