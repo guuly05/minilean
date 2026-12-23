@@ -1,0 +1,17 @@
+{
+  "name": "minilean",
+  "displayName": "MiniLean",
+  "description": "Syntax highlighting, goals, and checker diagnostics for MiniLean",
+  "version": "0.1.0",
+  "publisher": "minilean",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "main": "./extension.js",
+  "capabilities": { "untrustedWorkspaces": { "supported": false } },
+  "activationEvents": ["onLanguage:minilean", "onCommand:minilean.checkFile"],
+  "contributes": {
+    "languages": [{ "id": "minilean", "aliases": ["MiniLean"], "extensions": [".mlean", ".minilean"], "configuration": "./language-configuration.json" }],
+    "grammars": [{ "language": "minilean", "scopeName": "source.minilean", "path": "./syntaxes/minilean.tmLanguage.json" }],
+    "commands": [{ "command": "minilean.checkFile", "title": "MiniLean: Check File" }]
+  }
+}
