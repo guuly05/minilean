@@ -1,0 +1,12 @@
+{
+  "name": "MiniLean",
+  "scopeName": "source.minilean",
+  "patterns": [
+    { "name": "comment.line.double-dash.minilean", "match": "--.*$" },
+    { "name": "keyword.declaration.minilean", "match": "\\b(?:fo\\s+)?theorem\\b" },
+    { "name": "keyword.control.minilean", "match": "\\b(?:intro|hyp|apply|pair|left|right|inl|inr|cases|absurd|allIntro|allElim|existsIntro|existsCases)\\b" },
+    { "name": "constant.language.minilean", "match": "\\b(?:P|R|x|c|f)[0-9]+\\b|\\bfalse\\b|⊥" },
+    { "name": "keyword.operator.minilean", "match": "→|->|∧|∨|∀|∃|:=|=>" },
+    { "name": "punctuation.minilean", "match": "[()\\[\\],;]" }
+  ]
+}
