@@ -1,0 +1,2 @@
+-- Open this file in VS Code to see syntax highlighting and the declared goal.
+theorem identity : P0 → P0 := intro P0 => hyp(P0)
